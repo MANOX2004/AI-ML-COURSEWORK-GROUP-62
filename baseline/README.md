@@ -1,35 +1,26 @@
-# Member 01: Baseline CNN (FER2013)
+# Member 01: Baseline CNN (FER2013, 7 emotion classes)
 
-Two-block CNN in PyTorch that classifies 48x48 grayscale faces into 7 expressions.
+## Run in Google Colab
+1. Open `Baseline_CNN.ipynb` in Colab and choose a T4 GPU runtime.
+2. Upload the dataset ZIP (name starting with `W2`) to the Colab Files panel (`/content`). The dataset is not stored in this repository.
+3. Run all cells.
 
-## Dataset location
-The dataset is not stored in this repository. Upload the dataset ZIP (containing `train.zip` and `test.zip`) to Google Drive as `MyDrive/W2_Dataset.zip`, or change `ZIP_PATH` in the notebook. For a local run, set `FER_DIR` to a folder containing `train/` and `test/`.
+## Model and training
+Two convolution blocks (32 and 64 filters, 3x3, ReLU, max pooling), a 128-unit layer and 7 outputs (1,199,495 parameters). Adam, learning rate 0.001, batch size 64, 20 epochs, cross-entropy loss, seed 42. Stratified 80/20 train/validation split of the original training folder (`splits/`). The checkpoint is the epoch with the lowest validation loss (epoch 4).
 
-## Packages
-Python 3.12, `torch`, `numpy`, `pandas`, `matplotlib`, `scikit-learn`, `pillow` (all preinstalled in Colab).
+## Results (Colab GPU run)
+| Split | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) |
+|---|---|---|---|---|
+| Validation | 52.2% | 0.504 | 0.456 | 0.464 |
+| Test | 52.7% | 0.529 | 0.470 | 0.483 |
 
-## How to run
-1. Open `Baseline_CNN.ipynb` in Colab and select a GPU runtime if available.
-2. Run all cells in order and allow Drive access.
-3. Download `results/`, `splits/`, the two JSON files and `baseline_model.pth`. Do not commit the `.pth` file; share it through the team's private Drive.
+Lowest test recall: fear (0.236) and disgust (0.252). Curves and the confusion matrix are in `results/`.
 
-## Results (selected epoch 4, lowest validation loss)
-| Split | Accuracy | Precision (macro) | Recall (macro) |
-|---|---|---|---|
-| Validation | 0.525 | 0.526 | 0.460 |
-| Test | 0.526 | 0.543 | 0.467 |
+## Limitations
+Class imbalance, no augmentation or regularisation, clear overfitting after epoch 4, and one seed only. 392 validation and 481 test images are identical to training images and were not removed.
 
-## Handover to Member 02
-Use `splits/train.txt` and `splits/val.txt` (seed 42), the class order in `class_mapping.json` and the normalisation values in `model_config.json`.
-
-To load the checkpoint, define `BaselineCNN` as in the notebook, then:
-
-```python
-ck = torch.load("baseline_model.pth", map_location="cpu")
-model = BaselineCNN()
-model.load_state_dict(ck["model_state"])
-model.eval()
-```
+## Model file
+`baseline_model.pth` is not stored in GitHub. It is shared through the team's private Drive.
 
 ## AI use
-An AI assistant (Claude, Anthropic) wrote the initial notebook, README and discussion draft and ran the first training. Edit this statement to describe what you then checked and changed.
+An AI assistant (Claude) wrote the initial code, this README and the discussion draft, and ran a first training on CPU. The results above come from a re-run in Google Colab.
