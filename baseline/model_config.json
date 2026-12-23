@@ -30,5 +30,5 @@
   "checkpoint_rule": "lowest validation loss",
   "selected_epoch": 4,
   "metric_averaging": "macro",
-  "torch_version": "2.15.0"
+  "torch_version": "2.14.1+cu130"
 }
